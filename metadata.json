@@ -1,0 +1,6 @@
+{
+  "name": "NPA Recovery & Legal Case Management System",
+  "description": "Enterprise NPA Recovery and Legal Case Management Web Application for DRT, NCLT IBC, DRT SA, and recovery proceedings across 32 accounts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

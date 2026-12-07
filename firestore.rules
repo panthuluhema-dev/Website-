@@ -1,0 +1,87 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global catch-all default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Validation Primitives
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isValidBooking(data) {
+      return data.keys().hasAll([
+        'id', 'customerName', 'customerPhone', 'stationId', 'stationName',
+        'gameTitle', 'date', 'timeSlot', 'durationMinutes', 'players',
+        'totalPrice', 'status', 'paymentStatus', 'createdAt'
+      ]) &&
+      data.id is string && data.id.size() <= 128 &&
+      data.customerName is string && data.customerName.size() > 0 && data.customerName.size() <= 100 &&
+      data.customerPhone is string && data.customerPhone.size() > 0 && data.customerPhone.size() <= 25 &&
+      data.stationId is string && data.stationId.size() <= 64 &&
+      data.stationName is string && data.stationName.size() <= 100 &&
+      data.gameTitle is string && data.gameTitle.size() <= 100 &&
+      data.date is string && data.date.size() <= 20 &&
+      data.timeSlot is string && data.timeSlot.size() <= 50 &&
+      data.durationMinutes is number && data.durationMinutes > 0 && data.durationMinutes <= 600 &&
+      data.players is number && data.players >= 1 && data.players <= 10 &&
+      data.totalPrice is number && data.totalPrice >= 0 &&
+      data.status in ['confirmed', 'active', 'completed', 'cancelled'] &&
+      data.paymentStatus in ['paid', 'pay_at_store'] &&
+      data.createdAt is string && data.createdAt.size() <= 50;
+    }
+
+    function isValidSpecialGame(data) {
+      return data.keys().hasAll(['id', 'title', 'stationId', 'rates', 'isActive']) &&
+      data.id is string && data.id.size() <= 128 &&
+      data.title is string && data.title.size() > 0 && data.title.size() <= 100 &&
+      data.stationId is string && data.stationId.size() <= 64 &&
+      data.rates is map &&
+      data.isActive is bool;
+    }
+
+    function isValidGalleryItem(data) {
+      return data.keys().hasAll(['id', 'title', 'description', 'category', 'image']) &&
+      data.id is string && data.id.size() <= 128 &&
+      data.title is string && data.title.size() > 0 && data.title.size() <= 100 &&
+      data.description is string && data.description.size() <= 500 &&
+      data.category in ['arena', 'rig', 'squad', 'menu'] &&
+      data.image is string && data.image.size() <= 1000;
+    }
+
+    // Bookings collection
+    match /bookings/{bookingId} {
+      allow get, list: if true;
+      allow create: if isValidId(bookingId) && isValidBooking(incoming()) && incoming().id == bookingId;
+      allow update: if isValidId(bookingId) && isValidBooking(incoming()) && incoming().id == bookingId;
+      allow delete: if isValidId(bookingId);
+    }
+
+    // Special Games collection
+    match /specialGames/{gameId} {
+      allow get, list: if true;
+      allow create: if isValidId(gameId) && isValidSpecialGame(incoming()) && incoming().id == gameId;
+      allow update: if isValidId(gameId) && isValidSpecialGame(incoming()) && incoming().id == gameId;
+      allow delete: if isValidId(gameId);
+    }
+
+    // Store Venue Gallery collection
+    match /gallery/{galleryId} {
+      allow get, list: if true;
+      allow create: if isValidId(galleryId) && isValidGalleryItem(incoming()) && incoming().id == galleryId;
+      allow update: if isValidId(galleryId) && isValidGalleryItem(incoming()) && incoming().id == galleryId;
+      allow delete: if isValidId(galleryId);
+    }
+
+    // Test doc for connection validation
+    match /test/{docId} {
+      allow read: if true;
+    }
+  }
+}

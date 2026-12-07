@@ -1,0 +1,96 @@
+{
+  "entities": {
+    "Booking": {
+      "title": "Booking",
+      "description": "A gaming session reservation made by a customer or admin",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 100 },
+        "customerPhone": { "type": "string", "maxLength": 20 },
+        "customerEmail": { "type": "string", "maxLength": 120 },
+        "stationId": { "type": "string", "maxLength": 64 },
+        "stationName": { "type": "string", "maxLength": 100 },
+        "gameTitle": { "type": "string", "maxLength": 100 },
+        "date": { "type": "string", "maxLength": 20 },
+        "timeSlot": { "type": "string", "maxLength": 50 },
+        "durationMinutes": { "type": "number" },
+        "players": { "type": "number" },
+        "totalPrice": { "type": "number" },
+        "status": {
+          "type": "string",
+          "enum": ["confirmed", "active", "completed", "cancelled"]
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["paid", "pay_at_store"]
+        },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "maxLength": 50 }
+      },
+      "required": [
+        "id",
+        "customerName",
+        "customerPhone",
+        "stationId",
+        "stationName",
+        "gameTitle",
+        "date",
+        "timeSlot",
+        "durationMinutes",
+        "players",
+        "totalPrice",
+        "status",
+        "paymentStatus",
+        "createdAt"
+      ]
+    },
+    "SpecialGame": {
+      "title": "SpecialGame",
+      "description": "Featured VIP or future release title with custom rates",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 100 },
+        "subtitle": { "type": "string", "maxLength": 150 },
+        "badge": { "type": "string", "maxLength": 50 },
+        "stationId": { "type": "string", "maxLength": 64 },
+        "category": { "type": "string", "maxLength": 50 },
+        "description": { "type": "string", "maxLength": 500 },
+        "rates": { "type": "object" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["id", "title", "stationId", "rates", "isActive"]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Store showcase photo with short description and category tag",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 500 },
+        "category": { "type": "string", "maxLength": 50 },
+        "image": { "type": "string", "maxLength": 1000 },
+        "tag": { "type": "string", "maxLength": 50 },
+        "featured": { "type": "boolean" }
+      },
+      "required": ["id", "title", "description", "category", "image"]
+    }
+  },
+  "firestore": {
+    "/bookings/{bookingId}": {
+      "schema": "Booking",
+      "description": "Public reservations and station allocations for customers and store management"
+    },
+    "/specialGames/{gameId}": {
+      "schema": "SpecialGame",
+      "description": "Configurable featured VIP games and rates"
+    },
+    "/gallery/{galleryId}": {
+      "schema": "GalleryItem",
+      "description": "Store venue showcase photos and descriptions"
+    }
+  }
+}
